@@ -1,32 +1,21 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
+  <script>if(location.hostname==="washington354rock-arch.github.io") location.replace("https://tv-davi.vercel.app/admin.html")</script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow">
-  <title>Painel - TV Davi</title>
+  <title>Painel - Jornal Minas</title>
   <link rel="stylesheet" href="style.css">
 </head>
-<body>
-  <button id="modo-btn">🌙 Modo escuro</button>
-
-  <header class="topo">
-    <img src="img/emblematv.jpg" alt="TVDavi" class="logo">
-    <p class="slogan">Painel de notícias da TV Davi</p>
-  </header>
-
-  <nav class="menu">
-    <ul>
-      <li><a href="index.html">Início</a></li>
-      <li><a href="contato.html">Contato</a></li>
-      <li><a href="empregos.html">Empregos e Cursos</a></li>
-    </ul>
-  </nav>
-
-  <section id="admin-login" class="admin-container">
+<body class="admin">
+<header><div class="tools"><time></time><button id="aumentar-fonte" aria-label="Aumentar fonte">A+</button><button id="diminuir-fonte" aria-label="Diminuir fonte">A−</button><button id="modo-btn">Modo escuro</button></div>
+<a class="marca" href="index.html">Jornal Minas</a>
+<nav><a href="index.html">Últimas notícias</a><a href="empregos.html">Empregos e cursos</a><a href="contato.html">Contato</a></nav></header>
+<section id="admin-login" class="admin-container">
     <div class="admin-bloco admin-login-card">
-      <h1>Acesso do administrador</h1>
-      <p class="admin-aviso">Digite a senha configurada na Vercel para liberar o painel de publicação.</p>
+      <h1>Painel da redação</h1>
+      <p class="admin-aviso">Entre com sua senha para gerenciar o jornal.</p>
       <label>Senha do painel
         <input type="password" id="admin-senha" autocomplete="current-password" placeholder="Senha do administrador">
       </label>
@@ -40,7 +29,7 @@
   <main id="admin-painel" class="admin-container admin-escondido">
     <section class="admin-bloco">
       <h1>Nova notícia</h1>
-      <p class="admin-aviso">Monte uma ou várias notícias como rascunho. Quando terminar, clique em <strong>Publicar rascunhos</strong> para atualizar o GitHub uma única vez e gastar apenas um deploy da Vercel.</p>
+      <p class="admin-aviso">Salve cada texto como rascunho neste navegador. Revise a lista antes de publicar o lote.</p>
 
       <form id="form-admin">
         <label>Título
@@ -169,7 +158,7 @@
     </section>
     <section class="admin-bloco admin-empregos">
       <h1>Novo emprego</h1>
-      <p class="admin-aviso">Monte uma ou várias vagas como rascunho. Quando terminar, clique em <strong>Publicar vagas</strong> para atualizar o GitHub uma única vez.</p>
+      <p class="admin-aviso">Salve cada texto como rascunho neste navegador. Revise a lista antes de publicar o lote.</p>
 
       <form id="form-emprego-admin">
         <label>Título
@@ -309,9 +298,15 @@
         <p class="carregando">A lista será carregada após entrar no painel.</p>
       </div>
     </section>
-  </main>
+  <section class="admin-bloco"><h1>Identidade do jornal</h1><form id="identidade">
+<label>Nome do jornal<input name="nome" required maxlength="60"></label>
+<label>Endereço do logotipo (HTTPS ou caminho em img/)<input name="logo" placeholder="Deixe em branco para usar o nome"></label>
+<label>Cor de destaque<input type="color" name="cor"></label>
+<label>E-mail da redação<input type="email" name="email"></label>
+<button>Salvar alterações</button></form></section></main>
 
-  <script src="script.js"></script>
+  <script src="jornal.js"></script><script src="script.js"></script>
 </body>
 </html>
+
 

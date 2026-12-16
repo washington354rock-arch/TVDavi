@@ -1,4 +1,4 @@
-﻿// =============================
+// =============================
 // MODO ESCURO
 // =============================
 const botaoModo = document.getElementById("modo-btn");
@@ -47,7 +47,7 @@ function atualizarDatasRelativas() {
     const data = elemento.getAttribute("data-data");
 
     if (data) {
-      elemento.textContent = `${calcularTempo(data)} - em Feira de Santana e Região`;
+      elemento.textContent = `${calcularTempo(data)}`;
     }
   });
 }
@@ -60,7 +60,7 @@ function atualizarTitulo() {
   const mes = String(hoje.getMonth() + 1).padStart(2, "0");
   const ano = hoje.getFullYear();
 
-  document.title = `TVDavi - Notícias ${dia}/${mes}/${ano}`;
+  document.title = `${marcaAtual.nome} - Notícias ${dia}/${mes}/${ano}`;
 }
 
 // =============================
@@ -90,7 +90,7 @@ function criarCardNoticia(noticia) {
           <h3>${noticia.titulo}</h3>
         </a>
         <p>${noticia.resumo}</p>
-        <p class="data-noticia" data-data="${noticia.data}">${tempo} - em Feira de Santana e Região</p>
+        <p class="data-noticia" data-data="${noticia.data}">${tempo}</p>
       </div>
     </article>
   `;
@@ -103,7 +103,21 @@ async function carregarNoticiasIndex() {
   try {
     const noticias = await buscarNoticias();
     const ordenadas = noticias.sort((a, b) => new Date(b.data) - new Date(a.data));
-    container.innerHTML = ordenadas.map(criarCardNoticia).join("");
+    if (!ordenadas.length) {
+      document.querySelector('.busca').hidden=true
+      container.innerHTML='<div class="vazio"><h2>Em breve, notícias da região</h2><p>A primeira edição está em preparação.</p></div>'
+      return
+    }
+    const busca = document.querySelector('#buscar')
+    const categoria = document.querySelector('#editoria')
+    for (const nome of new Set(ordenadas.map(n=>n.categoria).filter(Boolean))) categoria.add(new Option(nome,nome))
+    const normalizar = t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase()
+    function filtrar(){
+      const lista = ordenadas.filter(n=>(!categoria.value || n.categoria===categoria.value) && normalizar(n.titulo+' '+n.resumo).includes(normalizar(busca.value.trim())))
+      container.innerHTML = lista.map(criarCardNoticia).join('') || '<p>Nenhuma notícia encontrada.</p>'
+    }
+    busca.oninput = categoria.onchange = filtrar
+    filtrar()
   } catch (erro) {
     container.innerHTML = "<p class='erro-carregamento'>Não foi possível carregar as notícias.</p>";
     console.error(erro);
@@ -180,7 +194,7 @@ function renderizarVideoNoticia(url) {
 
   const videoG1 = normalizarVideoG1(url);
   if (videoG1) {
-    return renderizarIframeVideo(videoG1, "Reportagem TVDavi");
+    return renderizarIframeVideo(videoG1, "Reportagem");
   }
 
   try {
@@ -309,7 +323,7 @@ async function carregarNoticiaDetalhe() {
       return;
     }
 
-    document.title = `${noticia.titulo} - TV Davi`;
+    document.title = `${noticia.titulo} - ${marcaAtual.nome}`;
 
     const blocoVideo = renderizarVideoNoticia(noticia.videoYoutube);
     const blocoImagemPrincipal = noticia.imagemSomenteCard
@@ -366,7 +380,7 @@ function criarCardEmprego(emprego) {
           <h3>${emprego.titulo}</h3>
         </a>
         <p>${emprego.resumo}</p>
-        <p class="data-noticia" data-data="${emprego.data}">${tempo} - em Feira de Santana e Região</p>
+        <p class="data-noticia" data-data="${emprego.data}">${tempo}</p>
       </div>
     </article>
   `;
@@ -381,7 +395,7 @@ async function carregarEmpregosLista() {
     const ordenados = empregos.sort((a, b) => new Date(b.data) - new Date(a.data));
     container.innerHTML = ordenados.length
       ? ordenados.map(criarCardEmprego).join("")
-      : "<p class='carregando'>Nenhuma vaga publicada no momento.</p>";
+      : "<div class='vazio'><h2>Nenhuma vaga aberta no momento</h2><p>Novas oportunidades aparecerão aqui.</p></div>";
   } catch (erro) {
     container.innerHTML = "<p class='erro-carregamento'>Não foi possível carregar as vagas.</p>";
     console.error(erro);
@@ -409,7 +423,7 @@ async function carregarEmpregoDetalhe() {
       return;
     }
 
-    document.title = `${emprego.titulo} - TV Davi Empregos`;
+    document.title = `${emprego.titulo} - ${marcaAtual.nome} Empregos`;
     const blocoVideo = renderizarVideoNoticia(emprego.videoYoutube);
     const blocoImagemPrincipal = emprego.imagemSomenteCard
       ? ""
@@ -611,15 +625,15 @@ async function uploadImagemAdmin(arquivo) {
   return dados.caminho;
 }
 function obterSenhaAdmin() {
-  return sessionStorage.getItem("tvdavi_admin_senha") || "";
+  return sessionStorage.getItem("jornalminas_admin_senha") || "";
 }
 
 function salvarSenhaAdmin(senha) {
-  sessionStorage.setItem("tvdavi_admin_senha", senha);
+  sessionStorage.setItem("jornalminas_admin_senha", senha);
 }
 
 function limparSenhaAdmin() {
-  sessionStorage.removeItem("tvdavi_admin_senha");
+  sessionStorage.removeItem("jornalminas_admin_senha");
 }
 
 function mostrarStatusAdmin(mensagem, tipo = "") {
@@ -829,14 +843,14 @@ async function excluirNoticiaAdmin(id, titulo) {
 
 function obterRascunhosAdmin() {
   try {
-    return JSON.parse(localStorage.getItem("tvdavi_rascunhos") || "[]");
+    return JSON.parse(localStorage.getItem("jornalminas_rascunhos") || "[]");
   } catch (erro) {
     return [];
   }
 }
 
 function salvarRascunhosAdmin(rascunhos) {
-  localStorage.setItem("tvdavi_rascunhos", JSON.stringify(rascunhos));
+  localStorage.setItem("jornalminas_rascunhos", JSON.stringify(rascunhos));
 }
 
 function criarItemRascunhoAdmin(noticia, indice) {
@@ -1102,14 +1116,14 @@ async function excluirEmpregoAdmin(id, titulo) {
 }
 function obterEmpregosRascunhosAdmin() {
   try {
-    return JSON.parse(localStorage.getItem("tvdavi_empregos_rascunhos") || "[]");
+    return JSON.parse(localStorage.getItem("jornalminas_empregos_rascunhos") || "[]");
   } catch (erro) {
     return [];
   }
 }
 
 function salvarEmpregosRascunhosAdmin(rascunhos) {
-  localStorage.setItem("tvdavi_empregos_rascunhos", JSON.stringify(rascunhos));
+  localStorage.setItem("jornalminas_empregos_rascunhos", JSON.stringify(rascunhos));
 }
 
 function renderizarEmpregosRascunhosAdmin() {
@@ -1161,13 +1175,13 @@ async function publicarEmpregosAdmin(empregos) {
   mostrarStatusAdmin("Vagas enviadas ao GitHub em uma única publicação.", "sucesso");
   return dados;
 }
-function iniciarAdmin() {
+async function iniciarAdmin() {
   const form = document.getElementById("form-admin");
   const conteudo = document.getElementById("admin-conteudo");
   const login = document.getElementById("admin-login");
   if (!login && (!form || !conteudo)) return;
 
-  if (obterSenhaAdmin()) {
+  if (obterSenhaAdmin() && await conferir(obterSenhaAdmin())) {
     liberarPainelAdmin();
     carregarNoticiasAdmin();
     carregarEmpregosAdmin();
@@ -1177,7 +1191,7 @@ function iniciarAdmin() {
     bloquearPainelAdmin();
   }
 
-  document.getElementById("btn-entrar-admin")?.addEventListener("click", () => {
+  document.getElementById("btn-entrar-admin")?.addEventListener("click", async () => {
     const senha = document.getElementById("admin-senha")?.value.trim();
 
     if (!senha) {
@@ -1185,13 +1199,15 @@ function iniciarAdmin() {
       return;
     }
 
+    if (!await conferir(senha)) return;
+    document.getElementById("admin-senha").value = "";
     salvarSenhaAdmin(senha);
     liberarPainelAdmin();
     carregarNoticiasAdmin();
     carregarEmpregosAdmin();
     renderizarRascunhosAdmin();
     renderizarEmpregosRascunhosAdmin();
-    mostrarStatusAdmin("Painel liberado. A senha será conferida pela Vercel na hora de publicar ou excluir.", "sucesso");
+    mostrarStatusAdmin("Painel liberado.", "sucesso");
   });
 
   document.getElementById("admin-senha")?.addEventListener("keydown", (evento) => {
@@ -1599,4 +1615,5 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 atualizarTitulo();
+
 

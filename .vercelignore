@@ -1,0 +1,4 @@
+**/*.bak-*
+noticia[0-9]*.html
+empregos/
+desktop.ini

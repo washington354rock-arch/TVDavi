@@ -1,45 +1,23 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <!-- Google tag (gtag.js) -->
-  <script async src="https://www.googletagmanager.com/gtag/js?id=G-NN0132G8MX"></script>
-  <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag(){dataLayer.push(arguments);}
-    gtag('js', new Date());
-    gtag('config', 'G-NN0132G8MX');
-  </script>
+  
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>TVDavi - Empregos</title>
+  <title>Jornal Minas - Empregos</title>
   <link rel="stylesheet" href="style.css">
 </head>
-<body>
-  <div class="acessibilidade">
-    <button id="aumentar-fonte" aria-label="Aumentar fonte">A+</button>
-    <button id="diminuir-fonte" aria-label="Diminuir fonte">A−</button>
-  </div>
-  <button id="modo-btn">🌙 Modo escuro</button>
-
-  <header class="topo">
-    <img src="img/emblematv.jpg" alt="TVDavi" class="logo">
-    <p class="slogan">TV Davi® Notícias de Feira de Santana e Região</p>
-  </header>
-
-  <nav class="menu">
-    <ul>
-      <li><a href="index.html">Início</a></li>
-      <li><a href="contato.html">Contato</a></li>
-      <li><a href="empregos.html">Empregos e Cursos</a></li>
-    </ul>
-  </nav>
-
-  <h1 class="titulo-site">Empregos e Cursos</h1>
+<body class="empregos">
+<header><div class="tools"><time></time><button id="aumentar-fonte" aria-label="Aumentar fonte">A+</button><button id="diminuir-fonte" aria-label="Diminuir fonte">A−</button><button id="modo-btn">Modo escuro</button></div>
+<a class="marca" href="index.html">Jornal Minas</a>
+<nav><a href="index.html">Últimas notícias</a><a href="empregos.html">Empregos e cursos</a><a href="contato.html">Contato</a></nav></header>
+<h1 class="titulo-site">Empregos e Cursos</h1>
 
   <div id="empregos-container">
     <p class="carregando">Carregando vagas...</p>
   </div>
 
-  <script src="script.js"></script>
+  <script src="jornal.js"></script><script src="script.js"></script>
 </body>
 </html>
+
