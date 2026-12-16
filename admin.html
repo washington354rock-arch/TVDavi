@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <script>if(location.hostname==="washington354rock-arch.github.io") location.replace("https://tv-davi.vercel.app/admin.html")</script>
+  <script>if(location.hostname==="washington354rock-arch.github.io") location.replace("https://jornal-minas.vercel.app/admin.html")</script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="robots" content="noindex, nofollow">
@@ -106,22 +106,14 @@
           </div>
         </div>
 
-        <label>Texto da notícia
-          <div class="toolbar-editor">
-          <button type="button" data-tag="h2">H2</button>
-          <button type="button" data-tag="h3">H3</button>
-          <button type="button" data-tag="strong">B</button>
-          <button type="button" data-tag="em">I</button>
-          <button type="button" data-tag="s">S</button>
-          <button type="button" data-class="texto-vermelho">Vermelho</button>
-          <button type="button" data-class="texto-azul">Azul</button>
-          <button type="button" data-tag="mark">Marca-texto</button>
-          <button type="button" data-lista="ul">• Lista</button>
-          <button type="button" data-lista="ol">1. Lista</button>
-          <button type="button" data-link="a">🔗 Link</button>
+        <div class="editor-visual">
+          <strong>Texto da notícia</strong>
+          <div class="toolbar-editor" role="group" aria-label="Formatação"></div>
+          <div class="folha"></div>
+          <textarea class="corpo-editor" id="admin-conteudo" tabindex="-1" aria-label="Texto da notícia para publicação" required></textarea>
+          <p class="aviso-editor" role="alert" hidden>Escreva o texto antes de salvar.</p>
+          <output></output>
         </div>
-          <textarea id="admin-conteudo" rows="10" placeholder="Separe os parágrafos com uma linha em branco. Para imagem extra, use o botão acima." required></textarea>
-        </label>
 
         <div class="admin-acoes">
           <button type="submit" id="btn-adicionar-rascunho">Adicionar aos rascunhos</button>
@@ -235,22 +227,14 @@
           </div>
         </div>
 
-        <label>Texto da vaga
-          <div class="toolbar-editor toolbar-emprego">
-          <button type="button" data-target="emprego-conteudo" data-tag="h2">H2</button>
-          <button type="button" data-target="emprego-conteudo" data-tag="h3">H3</button>
-          <button type="button" data-target="emprego-conteudo" data-tag="strong">B</button>
-          <button type="button" data-target="emprego-conteudo" data-tag="em">I</button>
-          <button type="button" data-target="emprego-conteudo" data-tag="s">S</button>
-          <button type="button" data-target="emprego-conteudo" data-class="texto-vermelho">Vermelho</button>
-          <button type="button" data-target="emprego-conteudo" data-class="texto-azul">Azul</button>
-          <button type="button" data-target="emprego-conteudo" data-tag="mark">Marca-texto</button>
-          <button type="button" data-target="emprego-conteudo" data-lista="ul">• Lista</button>
-          <button type="button" data-target="emprego-conteudo" data-lista="ol">1. Lista</button>
-          <button type="button" data-target="emprego-conteudo" data-link="a">🔗 Link</button>
+        <div class="editor-visual">
+          <strong>Texto da vaga</strong>
+          <div class="toolbar-editor" role="group" aria-label="Formatação"></div>
+          <div class="folha"></div>
+          <textarea class="corpo-editor" id="emprego-conteudo" tabindex="-1" aria-label="Texto da vaga para publicação" required></textarea>
+          <p class="aviso-editor" role="alert" hidden>Escreva o texto antes de salvar.</p>
+          <output></output>
         </div>
-          <textarea id="emprego-conteudo" rows="10" placeholder="Separe os parágrafos com uma linha em branco. Para imagem extra, use o botão acima." required></textarea>
-        </label>
 
         <div class="admin-acoes">
           <button type="submit" id="btn-adicionar-emprego-rascunho">Adicionar vaga aos rascunhos</button>
@@ -306,7 +290,8 @@
 <button>Salvar alterações</button></form></section></main>
 
   <script src="jornal.js"></script><script src="script.js"></script>
-</body>
+<script src="editor.min.js"></script></body>
 </html>
+
 
 

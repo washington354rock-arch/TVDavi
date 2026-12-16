@@ -214,7 +214,7 @@ function renderizarVideoNoticia(url) {
 function limparHtmlBasico(html) {
   const template = document.createElement("template");
   template.innerHTML = html;
-  const permitidas = ["STRONG", "B", "EM", "I", "S", "MARK", "SPAN", "A", "BR", "UL", "OL", "LI", "H2", "H3"];
+  const permitidas = ["STRONG", "B", "EM", "I", "S", "MARK", "SPAN", "A", "BR", "UL", "OL", "LI", "H2", "H3", "U", "P", "BLOCKQUOTE"];
   const classesPermitidas = ["texto-vermelho", "texto-azul", "texto-cinza", "destaque"];
 
   template.content.querySelectorAll("*").forEach((elemento) => {
@@ -227,6 +227,13 @@ function limparHtmlBasico(html) {
       const nome = atributo.name.toLowerCase();
 
       if (elemento.tagName === "A" && ["href", "target", "rel"].includes(nome)) return;
+      if (nome === "style") {
+        const {color, textAlign} = elemento.style;
+        elemento.removeAttribute("style");
+        if (["left","right","center","justify"].includes(textAlign)) elemento.style.textAlign = textAlign;
+        if (/^rgb\(\d+, \d+, \d+\)$/.test(color)) elemento.style.color = color;
+        return;
+      }
       if (nome === "class") {
         const classes = atributo.value.split(" ").filter((classe) => classesPermitidas.includes(classe));
         if (classes.length) elemento.setAttribute("class", classes.join(" "));
@@ -278,7 +285,7 @@ function renderizarImagemNoConteudo(texto) {
 }
 
 function ehBlocoHtmlConteudo(texto) {
-  return /^<(ul|ol|h2|h3)(\s|>)/i.test(texto);
+  return /^<(ul|ol|h2|h3|p|blockquote)(\s|>)/i.test(texto);
 }
 
 function renderizarConteudo(conteudo) {
@@ -454,102 +461,8 @@ async function carregarEmpregoDetalhe() {
 // =============================
 // PAINEL ADMIN COM VERCEL API
 // =============================
-function textoSelecionado(textarea) {
-  return {
-    inicio: textarea.selectionStart,
-    fim: textarea.selectionEnd,
-    valor: textarea.value.slice(textarea.selectionStart, textarea.selectionEnd)
-  };
-}
-
-function envolverSelecao(textarea, abertura, fechamento) {
-  const selecao = textoSelecionado(textarea);
-  if (!selecao.valor) return;
-
-  textarea.value =
-    textarea.value.slice(0, selecao.inicio) +
-    abertura +
-    selecao.valor +
-    fechamento +
-    textarea.value.slice(selecao.fim);
-
-  textarea.focus();
-  textarea.selectionStart = selecao.inicio + abertura.length;
-  textarea.selectionEnd = selecao.fim + abertura.length;
-}
-
-function inserirListaEditor(textarea, tipo) {
-  const selecao = textoSelecionado(textarea);
-  const tag = tipo === "ol" ? "ol" : "ul";
-  const textoBase = selecao.valor || "Item da lista";
-  const itens = textoBase
-    .split(/\r?\n/)
-    .map((linha) => linha.replace(/^[-*•\d.)\s]+/, "").trim())
-    .filter(Boolean);
-
-  if (itens.length === 0) return;
-
-  const lista = `<${tag}>\n${itens.map((item) => `  <li>${item}</li>`).join("\n")}\n</${tag}>`;
-  const inicio = selecao.valor ? selecao.inicio : textarea.selectionStart;
-  const fim = selecao.valor ? selecao.fim : textarea.selectionEnd;
-
-  textarea.value = textarea.value.slice(0, inicio) + lista + textarea.value.slice(fim);
-  textarea.focus();
-  textarea.selectionStart = inicio;
-  textarea.selectionEnd = inicio + lista.length;
-}
-
-
-function normalizarUrlEditor(urlDigitada) {
-  const valor = String(urlDigitada || "").trim();
-  if (!valor) return "";
-
-  const comProtocolo = /^https?:\/\//i.test(valor) ? valor : `https://${valor}`;
-  const url = new URL(comProtocolo);
-
-  if (!["http:", "https:"].includes(url.protocol)) {
-    throw new Error("Protocolo inválido.");
-  }
-
-  return url.toString();
-}
-
-function inserirLinkEditor(textarea) {
-  const selecao = textoSelecionado(textarea);
-  const texto = selecao.valor || "texto do link";
-  const urlDigitada = prompt("Cole o link. Exemplo: https://site.com ou www.site.com");
-
-  if (!urlDigitada) return;
-
-  let url;
-  try {
-    url = normalizarUrlEditor(urlDigitada);
-  } catch (erro) {
-    alert("Link inválido. Use um endereço como https://site.com ou www.site.com");
-    return;
-  }
-
-  const link = `<a href="${url}" target="_blank" rel="noopener noreferrer">${texto}</a>`;
-
-  textarea.value =
-    textarea.value.slice(0, selecao.inicio) +
-    link +
-    textarea.value.slice(selecao.fim);
-
-  textarea.focus();
-  textarea.selectionStart = selecao.inicio;
-  textarea.selectionEnd = selecao.inicio + link.length;
-}
 function inserirTextoNoCursor(textarea, texto) {
-  const inicio = textarea.selectionStart || textarea.value.length;
-  const fim = textarea.selectionEnd || textarea.value.length;
-  const antes = textarea.value.slice(0, inicio);
-  const depois = textarea.value.slice(fim);
-  const prefixo = antes.endsWith("\n\n") || antes.length === 0 ? "" : "\n\n";
-  const sufixo = depois.startsWith("\n\n") || depois.length === 0 ? "" : "\n\n";
-
-  textarea.value = `${antes}${prefixo}${texto}${sufixo}${depois}`;
-  textarea.focus();
+  textarea.inserir(texto);
 }
 
 function normalizarCaminhoImagem(caminho) {
@@ -887,7 +800,8 @@ function valorConteudoAdmin(conteudo) {
 
 function definirValorCampo(id, valor) {
   const campo = document.getElementById(id);
-  if (campo) campo.value = valor || "";
+  if (campo?.carregar) campo.carregar(valor || "");
+  else if (campo) campo.value = valor || "";
 }
 
 function definirCheckboxCampo(id, valor) {
@@ -1226,22 +1140,6 @@ async function iniciarAdmin() {
   if (campoData && !campoData.value) {
     campoData.value = new Date().toISOString().slice(0, 10);
   }
-
-  document.querySelectorAll(".toolbar-editor button").forEach((botao) => {
-    botao.addEventListener("click", () => {
-      const tag = botao.dataset.tag;
-      const classe = botao.dataset.class;
-      const lista = botao.dataset.lista;
-      const link = botao.dataset.link;
-      const alvo = botao.dataset.target ? document.getElementById(botao.dataset.target) : conteudo;
-      if (!alvo) return;
-
-      if (tag) envolverSelecao(alvo, `<${tag}>`, `</${tag}>`);
-      if (classe) envolverSelecao(alvo, `<span class="${classe}">`, "</span>");
-      if (lista) inserirListaEditor(alvo, lista);
-      if (link) inserirLinkEditor(alvo);
-    });
-  });
 
   form.addEventListener("submit", (evento) => {
     evento.preventDefault();
